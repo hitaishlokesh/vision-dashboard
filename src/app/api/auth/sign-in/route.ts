@@ -1,28 +1,38 @@
+
+import { NextRequest } from "next/server";
 import { fail, ok, simulateLatency } from "@/lib/api-utils";
+import { monitorRequest } from "@/lib/monitoring/request-monitor";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function POST(request: Request) {
-  await simulateLatency(300, 600);
+export async function POST(request: NextRequest) {
+  return monitorRequest(request, async () => {
+    await simulateLatency(300, 600);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return fail("Request body must be valid JSON.");
-  }
+    let body: unknown;
 
-  const { email, password } = (body ?? {}) as { email?: string; password?: string };
+    try {
+      body = await request.json();
+    } catch {
+      return fail("Request body must be valid JSON.");
+    }
 
-  if (!email || !EMAIL_RE.test(email)) {
-    return fail("Please enter a valid email address.");
-  }
-  if (!password || password.length < 6) {
-    return fail("Password must be at least 6 characters.");
-  }
+    const { email, password } = (body ?? {}) as {
+      email?: string;
+      password?: string;
+    };
 
-  return ok({
-    user: { name: "Demo User", email },
-    token: "mock-jwt-token",
+    if (!email || !EMAIL_RE.test(email)) {
+      return fail("Please enter a valid email address.");
+    }
+
+    if (!password || password.length < 6) {
+      return fail("Password must be at least 6 characters.");
+    }
+
+    return ok({
+      user: { name: "Demo User", email },
+      token: "mock-jwt-token",
+    });
   });
 }

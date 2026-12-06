@@ -12,7 +12,6 @@ generator client {
 // and src/lib/prisma.ts.
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
 }
 
 // Top-row stat cards: Today's Money, Today's Users, New Clients, Sales
